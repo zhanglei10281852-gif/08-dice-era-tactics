@@ -3,7 +3,9 @@ export function beginTurn(actorId) {
 }
 
 export function spend(turn, resource, amount = 1) {
-  if (turn.ended || !(resource in turn) || turn[resource] < amount) throw new Error(`cannot spend ${resource}`);
+  if (turn.ended || typeof turn[resource] !== "number" || !(amount > 0) || turn[resource] < amount) {
+    throw new Error(`cannot spend ${resource}`);
+  }
   return { ...turn, [resource]: turn[resource] - amount };
 }
 
