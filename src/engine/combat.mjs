@@ -8,7 +8,8 @@ export function attack(attacker, target, options = {}) {
   const die = rollD20(options.mode, options.random);
   const attackTotal = die.total + attacker.attackBonus + (attacker.highGround ? 2 : 0);
   const critical = die.total === 20;
-  const hit = critical || attackTotal >= armorClass(target);
+  const fumble = die.total === 1;
+  const hit = critical || (!fumble && attackTotal >= armorClass(target));
   const damageRoll = hit ? roll(critical ? "2D6+3" : "1D6+3", options.random) : { rolls: [], modifier: 0, total: 0 };
   return { hit, critical, die, attackTotal, targetAc: armorClass(target), damage: damageRoll.total };
 }
