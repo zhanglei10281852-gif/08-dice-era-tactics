@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { applyDamage, armorClass, attack } from "./engine/combat.mjs";
+import { applyDamage, armorClass, attack, heal, manhattanDistance, counterattackDamage } from "./engine/combat.mjs";
 import { beginTurn, endTurn, spend } from "./engine/turn.mjs";
 import { Battlefield } from "./Battlefield.jsx";
 
@@ -26,18 +26,18 @@ export function App(){
     }catch{appendLog("本回合的行动资源已经用完");}
   };
   const useItem=()=>{
-    try{const nextTurn=spend(turn,"bonusAction");const recovered=Math.min(5,hero.maxHp-hero.hp);setTurn(nextTurn);setHero((item)=>({...item,hp:item.hp+recovered}));appendLog(recovered?`艾拉使用绷带，恢复 ${recovered} 点生命值`:"艾拉生命值已满，绷带没有产生效果");}catch{appendLog("本回合的附赠动作已经用完");}
+    try{const nextTurn=spend(turn,"bonusAction");const healedHero=heal(hero,5);const recovered=healedHero.hp-hero.hp;setTurn(nextTurn);setHero(healedHero);appendLog(recovered?`艾拉使用绷带，恢复 ${recovered} 点生命值`:"艾拉生命值已满，绷带没有产生效果");}catch{appendLog("本回合的附赠动作已经用完");}
   };
   const handleCell=(cell)=>{
     const foe=foes.find((item)=>item.x===cell.x&&item.y===cell.y&&item.hp>0);
     if(foe){setSelectedId(foe.id);setMode("target");appendLog(`已将 ${foe.name} 设为当前目标`);return;}
     if(mode!=="move") return;
-    const distance=Math.abs(cell.x-hero.x)+Math.abs(cell.y-hero.y);
+    const distance=manhattanDistance(hero,cell);
     if(cell.blocked||distance===0) return appendLog("该位置无法进入");
     try{const nextTurn=spend(turn,"movement",distance);setTurn(nextTurn);setHero((item)=>({...item,x:cell.x,y:cell.y,highGround:cell.highGround}));setMode("target");appendLog(`艾拉移动 ${distance} 格${cell.highGround?"并占据高地":""}`);}catch{appendLog("剩余移动力不足");}
   };
   const finishRound=()=>{
-    endTurn(turn); const attackers=foes.filter((foe)=>foe.hp>0).length; const damage=Math.min(6,attackers*2);
+    endTurn(turn); const attackers=foes.filter((foe)=>foe.hp>0).length; const damage=counterattackDamage(attackers);
     setHero((item)=>applyDamage(item,damage)); setRound((value)=>value+1); setTurn(beginTurn("hero")); setMode("target");
     appendLog(damage?`敌方完成反击，艾拉受到 ${damage} 点伤害；新回合开始`:"战场已肃清，新回合开始");
   };
