@@ -13,6 +13,9 @@ export function roll(notation, random = Math.random) {
 }
 
 export function rollD20(mode = "normal", random = Math.random) {
+  if (mode !== "normal" && mode !== "advantage" && mode !== "disadvantage") {
+    throw new Error(`未知的掷骰模式：${mode}`);
+  }
   const first = roll("1D20", random).total;
   if (mode === "normal") return { rolls: [first], total: first };
   const second = roll("1D20", random).total;
